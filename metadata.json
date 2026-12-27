@@ -1,0 +1,6 @@
+{
+  "name": "BillCraft India",
+  "description": "Create, customize, download as PDF, and share Indian recharge, fuel, electricity, and water utility invoices via WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
