@@ -505,7 +505,7 @@ export function createBillFromPreset(preset: ProviderPreset): BillData {
       showBarcode: false,
       notes: '',
       terms: '',
-      showAmountInWords: true,
+      showAmountInWords: false,
     },
     updatedAt: new Date().toISOString(),
   };
