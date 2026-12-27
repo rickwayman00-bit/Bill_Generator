@@ -37,6 +37,11 @@
   background: #94a3b8;
 }
 
+@page {
+  size: portrait;
+  margin: 10mm;
+}
+
 @media print {
   body {
     background: #ffffff !important;
@@ -46,7 +51,9 @@
   }
   .print-only-sheet {
     box-shadow: none !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 }
