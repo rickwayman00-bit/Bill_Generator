@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import {
+  BookmarkCheck,
   ChevronDown,
   ChevronRight,
   Plus,
   RefreshCw,
+  RotateCcw,
   Trash2,
 } from 'lucide-react';
 import type {
@@ -22,6 +24,10 @@ import {
 interface EditorPanelProps {
   bill: BillData;
   onChange: (next: BillData) => void;
+  hasSavedDefault: boolean;
+  onSaveAsDefault: () => void;
+  onApplyDefault: () => void;
+  onClearDefault: () => void;
 }
 
 type SectionKey =
@@ -36,7 +42,14 @@ const inputClass =
 
 const labelClass = 'block text-[11.5px] font-medium text-slate-600 mb-1';
 
-export function EditorPanel({ bill, onChange }: EditorPanelProps) {
+export function EditorPanel({
+  bill,
+  onChange,
+  hasSavedDefault,
+  onSaveAsDefault,
+  onApplyDefault,
+  onClearDefault,
+}: EditorPanelProps) {
   const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({
     items: true,
     basics: true,
@@ -111,7 +124,7 @@ export function EditorPanel({ bill, onChange }: EditorPanelProps) {
         ? 'kWh'
         : bill.category === 'water'
           ? 'KL'
-          : 'Plan';
+          : '';
     const defaultSac =
       bill.category === 'electricity'
         ? '2716'
@@ -166,6 +179,49 @@ export function EditorPanel({ bill, onChange }: EditorPanelProps) {
 
   return (
     <div className="divide-y divide-slate-200 bg-white">
+      {/* DEFAULT VALUES BAR */}
+      <div className="px-4 py-3 bg-slate-50/80 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-[12px] font-semibold text-slate-900">Default Values</div>
+            <div className="text-[11px] text-slate-500">
+              {hasSavedDefault
+                ? 'Saved for this bill type — loaded automatically next time.'
+                : 'Save current values so you only change a few fields each time.'}
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={onSaveAsDefault}
+            className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-medium rounded-md inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+          >
+            <BookmarkCheck className="w-3.5 h-3.5" />
+            Save as Default
+          </button>
+          {hasSavedDefault && (
+            <>
+              <button
+                type="button"
+                onClick={onApplyDefault}
+                className="px-3 py-1.5 border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-[12px] font-medium rounded-md inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Load Default
+              </button>
+              <button
+                type="button"
+                onClick={onClearDefault}
+                className="px-2.5 py-1.5 text-[12px] font-medium text-red-700 hover:bg-red-50 rounded-md transition-colors whitespace-nowrap"
+              >
+                Clear
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
       {/* 1. PLAN ITEMS & PRICING (TOP OF PAGE) */}
       <div>
         {renderSectionHeader(
@@ -355,7 +411,7 @@ export function EditorPanel({ bill, onChange }: EditorPanelProps) {
                   value={bill.invoiceNumber}
                   onChange={(e) => onChange({ ...bill, invoiceNumber: e.target.value })}
                   className={`${inputClass} font-mono`}
-                  placeholder="INV-00124"
+                  placeholder="Leave blank or enter number"
                 />
               </div>
 
@@ -368,26 +424,6 @@ export function EditorPanel({ bill, onChange }: EditorPanelProps) {
                   className={`${inputClass} tabular-nums`}
                 />
               </div>
-
-              {bill.category === 'recharge' && (
-                <div>
-                  <label className={labelClass}>Prepaid / Postpaid</label>
-                  <select
-                    value={bill.recharge.serviceType}
-                    onChange={(e) =>
-                      updateRecharge({
-                        serviceType: e.target.value as BillData['recharge']['serviceType'],
-                      })
-                    }
-                    className={inputClass}
-                  >
-                    <option value="Prepaid">Prepaid</option>
-                    <option value="Postpaid">Postpaid</option>
-                    <option value="Fiber Broadband">Fiber Broadband</option>
-                    <option value="DTH">DTH</option>
-                  </select>
-                </div>
-              )}
 
               {(bill.category === 'electricity' || bill.category === 'water') && (
                 <div>
@@ -555,17 +591,20 @@ export function EditorPanel({ bill, onChange }: EditorPanelProps) {
         )}
       </div>
 
-      {/* 4. SHOP DETAILS */}
+      {/* 4. SHOP / HEADER DETAILS */}
       <div>
         {renderSectionHeader(
           'shop',
-          'Shop Details',
+          'Header Info (Shop)',
           [bill.provider.name || bill.provider.legalName, bill.provider.phone]
             .filter(Boolean)
-            .join(' · ') || 'Optional — hidden if empty'
+            .join(' · ') || 'Shown in header — hidden if empty'
         )}
         {openSections.shop && (
           <div className="px-4 pb-4 space-y-3">
+            <p className="text-[11px] text-slate-500">
+              Appears directly at the top-left of the bill without a heading label.
+            </p>
             <div>
               <label className={labelClass}>Shop Name</label>
               <input

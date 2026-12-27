@@ -248,7 +248,6 @@ export function formatWhatsAppMessage(bill: BillData): string {
   if (bill.customer.phone.trim()) lines.push(`Number: ${bill.customer.phone.trim()}`);
 
   if (bill.category === 'recharge') {
-    lines.push(`Type: ${bill.recharge.serviceType}`);
     bill.lineItems.forEach((item) => {
       if (item.description.trim()) {
         lines.push(`${item.description.trim()} — ${bill.currencySymbol}${formatINR(item.quantity * item.rate)}`);

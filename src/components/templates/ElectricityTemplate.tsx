@@ -22,19 +22,20 @@ export function ElectricityTemplate({ bill }: { bill: BillData }) {
   if (bill.templateStyle === 'thermal') {
     return (
       <div className="w-[332px] bg-[#ffffff] text-[#0f172a] font-mono px-5 py-6 text-[11px] leading-snug">
-        <div className="text-center border-b border-dashed border-[#64748b] pb-3">
-          <div className="text-[13.5px] font-bold tracking-wider">ELECTRICITY BILL</div>
-          {shopName && <div className="text-[12px] font-bold mt-1">{shopName}</div>}
-          {bill.provider.address.trim() && (
-            <div className="text-[10.5px] text-[#334155] mt-0.5">{bill.provider.address.trim()}</div>
-          )}
-          {bill.provider.cityStatePin.trim() && (
-            <div className="text-[10.5px] text-[#334155]">{bill.provider.cityStatePin.trim()}</div>
-          )}
-          {bill.provider.phone.trim() && (
-            <div className="text-[10px] text-[#475569]">Ph: {bill.provider.phone.trim()}</div>
-          )}
-        </div>
+        {showShop && (
+          <div className="text-center border-b border-dashed border-[#64748b] pb-3">
+            {shopName && <div className="text-[13px] font-bold">{shopName}</div>}
+            {bill.provider.address.trim() && (
+              <div className="text-[10.5px] text-[#334155] mt-0.5">{bill.provider.address.trim()}</div>
+            )}
+            {bill.provider.cityStatePin.trim() && (
+              <div className="text-[10.5px] text-[#334155]">{bill.provider.cityStatePin.trim()}</div>
+            )}
+            {bill.provider.phone.trim() && (
+              <div className="text-[10px] text-[#475569]">Ph: {bill.provider.phone.trim()}</div>
+            )}
+          </div>
+        )}
 
         <div className="py-2 border-b border-dashed border-[#64748b] space-y-1 tabular-nums">
           {bill.invoiceNumber.trim() && (
@@ -170,18 +171,39 @@ export function ElectricityTemplate({ bill }: { bill: BillData }) {
             isClassic ? 'border-b-2 border-[#0f172a]' : 'border-b border-[#e2e8f0]'
           }`}
         >
-          <div>
-            <div style={{ color: isClassic ? '#0f172a' : accent }} className="text-[20px] font-bold uppercase">
-              ELECTRICITY BILL
-            </div>
+          <div className="min-w-0 max-w-[60%] space-y-0.5">
+            {shopName && (
+              <div
+                style={{ color: isClassic ? '#0f172a' : accent }}
+                className="text-[20px] font-bold leading-tight"
+              >
+                {shopName}
+              </div>
+            )}
+            {bill.provider.address.trim() && (
+              <div className="text-[12px] text-[#334155]">{bill.provider.address.trim()}</div>
+            )}
+            {bill.provider.cityStatePin.trim() && (
+              <div className="text-[12px] text-[#334155]">{bill.provider.cityStatePin.trim()}</div>
+            )}
+            {bill.provider.phone.trim() && (
+              <div className="text-[12px] text-[#334155] font-mono tabular-nums pt-0.5">
+                Phone: {bill.provider.phone.trim()}
+              </div>
+            )}
+            {bill.provider.gstin.trim() && (
+              <div className="text-[11.5px] text-[#475569] font-mono">
+                GSTIN: {bill.provider.gstin.trim()}
+              </div>
+            )}
             {(e.billingMonth.trim() || e.tariffCategory.trim()) && (
-              <div className="text-[12px] text-[#475569] mt-0.5">
+              <div className="text-[11.5px] text-[#64748b] pt-0.5">
                 {[e.billingMonth.trim(), e.tariffCategory.trim()].filter(Boolean).join(' · ')}
               </div>
             )}
           </div>
 
-          <div className="text-right text-[12px] space-y-0.5 shrink-0">
+          <div className="text-right text-[12px] space-y-0.5 shrink-0 ml-auto">
             {bill.invoiceNumber.trim() && (
               <div>
                 <span className="text-[#64748b]">Bill No: </span>
@@ -209,67 +231,33 @@ export function ElectricityTemplate({ bill }: { bill: BillData }) {
           </div>
         </div>
 
-        {(showShop || showCustomer) && (
-          <div
-            className={`grid ${
-              showShop && showCustomer ? 'grid-cols-2' : 'grid-cols-1'
-            } gap-8 py-4 border-b border-[#cbd5e1]`}
-          >
-            {showCustomer && (
-              <div className="space-y-0.5">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748b] mb-1">
-                  Customer Details
-                </div>
-                {bill.customer.name.trim() && (
-                  <div className="text-[14px] font-bold text-[#0f172a]">{bill.customer.name.trim()}</div>
-                )}
-                {bill.customer.address.trim() && (
-                  <div className="text-[12px] text-[#334155]">{bill.customer.address.trim()}</div>
-                )}
-                {bill.customer.cityStatePin.trim() && (
-                  <div className="text-[12px] text-[#334155]">{bill.customer.cityStatePin.trim()}</div>
-                )}
-                {bill.customer.phone.trim() && (
-                  <div className="text-[12px] text-[#334155] font-mono tabular-nums pt-0.5">
-                    Phone: {bill.customer.phone.trim()}
-                  </div>
-                )}
-                {bill.customer.accountNumber.trim() && (
-                  <div className="text-[11.5px] text-[#475569] font-mono">
-                    {bill.customer.accountLabel || 'Consumer No'}: {bill.customer.accountNumber.trim()}
-                  </div>
-                )}
+        {showCustomer && (
+          <div className="py-4 border-b border-[#cbd5e1] space-y-0.5">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748b] mb-1">
+              Customer Details
+            </div>
+            {bill.customer.name.trim() && (
+              <div className="text-[14px] font-bold text-[#0f172a]">{bill.customer.name.trim()}</div>
+            )}
+            {bill.customer.address.trim() && (
+              <div className="text-[12px] text-[#334155]">{bill.customer.address.trim()}</div>
+            )}
+            {bill.customer.cityStatePin.trim() && (
+              <div className="text-[12px] text-[#334155]">{bill.customer.cityStatePin.trim()}</div>
+            )}
+            {bill.customer.phone.trim() && (
+              <div className="text-[12px] text-[#334155] font-mono tabular-nums pt-0.5">
+                Phone: {bill.customer.phone.trim()}
               </div>
             )}
-
-            {showShop && (
-              <div className={`space-y-0.5 ${showCustomer && isClassic ? 'border-l border-[#cbd5e1] pl-6' : ''}`}>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748b] mb-1">
-                  Office / Utility Details
-                </div>
-                {shopName && <div className="text-[14px] font-bold text-[#0f172a]">{shopName}</div>}
-                {bill.provider.address.trim() && (
-                  <div className="text-[12px] text-[#334155]">{bill.provider.address.trim()}</div>
-                )}
-                {bill.provider.cityStatePin.trim() && (
-                  <div className="text-[12px] text-[#334155]">{bill.provider.cityStatePin.trim()}</div>
-                )}
-                {bill.provider.phone.trim() && (
-                  <div className="text-[12px] text-[#334155] font-mono tabular-nums pt-0.5">
-                    Phone: {bill.provider.phone.trim()}
-                  </div>
-                )}
-                {bill.provider.gstin.trim() && (
-                  <div className="text-[11.5px] text-[#475569] font-mono">
-                    GSTIN: {bill.provider.gstin.trim()}
-                  </div>
-                )}
+            {bill.customer.accountNumber.trim() && (
+              <div className="text-[11.5px] text-[#475569] font-mono">
+                {bill.customer.accountLabel || 'Consumer No'}: {bill.customer.accountNumber.trim()}
               </div>
             )}
           </div>
         )}
 
-        {/* Key Figures Bar */}
         <div
           style={{
             backgroundColor: isClassic ? '#f1f5f9' : '#eff6ff',
@@ -295,7 +283,6 @@ export function ElectricityTemplate({ bill }: { bill: BillData }) {
           </div>
         </div>
 
-        {/* Meter Reading Table */}
         <div className="mt-4">
           <table className="w-full border-collapse border border-[#cbd5e1] text-[11.5px] tabular-nums">
             <thead>
@@ -325,7 +312,6 @@ export function ElectricityTemplate({ bill }: { bill: BillData }) {
           </table>
         </div>
 
-        {/* Energy Charge Slabs & Summary */}
         <div className="mt-4 grid grid-cols-12 gap-5 items-start">
           <div className="col-span-7">
             <table className="w-full border-collapse border border-[#cbd5e1] text-[11.5px] tabular-nums">

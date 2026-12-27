@@ -26,10 +26,15 @@ import {
 import { calculateBillTotals, formatINR } from './utils/formatters';
 import { generateBillPdf, triggerBlobDownload } from './utils/pdfExport';
 import {
+  clearCategoryDefaults,
   deleteDraft,
+  hasCategoryDefaults,
+  instantiateFromDefaults,
   loadActiveBill,
+  loadCategoryDefaults,
   loadDrafts,
   saveActiveBill,
+  saveCategoryDefaults,
   saveDraft,
 } from './utils/storage';
 import { EditorPanel } from './components/EditorPanel';
@@ -62,8 +67,13 @@ export default function App() {
   const [bill, setBill] = useState<BillData>(() => {
     const saved = loadActiveBill();
     if (saved) return saved;
+    const catDefault = loadCategoryDefaults(PROVIDER_PRESETS[0].category);
+    if (catDefault) return instantiateFromDefaults(catDefault);
     return createBillFromPreset(PROVIDER_PRESETS[0]);
   });
+  const [hasDefault, setHasDefault] = useState<boolean>(() =>
+    hasCategoryDefaults(PROVIDER_PRESETS[0].category)
+  );
   const [drafts, setDrafts] = useState<SavedDraft[]>(() => loadDrafts());
   const [zoomMode, setZoomMode] = useState<'fit' | number>('fit');
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit');
@@ -76,6 +86,7 @@ export default function App() {
 
   useEffect(() => {
     saveActiveBill(bill);
+    setHasDefault(hasCategoryDefaults(bill.category));
   }, [bill]);
 
   const showToast = (msg: string) => {
@@ -89,11 +100,16 @@ export default function App() {
 
   const handleOpenCategory = (cat: BillCategory) => {
     if (cat !== bill.category) {
-      const preset = PROVIDER_PRESETS.find((p) => p.category === cat);
-      if (preset) {
-        setBill(createBillFromPreset(preset));
-        setZoomMode('fit');
+      const savedDef = loadCategoryDefaults(cat);
+      if (savedDef) {
+        setBill(instantiateFromDefaults(savedDef));
+      } else {
+        const preset = PROVIDER_PRESETS.find((p) => p.category === cat);
+        if (preset) {
+          setBill(createBillFromPreset(preset));
+        }
       }
+      setZoomMode('fit');
     }
     setScreen('editor');
     setMobileView('edit');
@@ -108,9 +124,34 @@ export default function App() {
   };
 
   const handleResetPreset = () => {
+    const savedDef = loadCategoryDefaults(bill.category);
+    if (savedDef) {
+      setBill(instantiateFromDefaults(savedDef));
+      showToast('Reset to your saved default');
+      return;
+    }
     const preset = PROVIDER_PRESETS.find((p) => p.category === bill.category)!;
     setBill(createBillFromPreset(preset));
-    showToast('Reset to default template');
+    showToast('Reset to blank template');
+  };
+
+  const handleSaveAsDefault = () => {
+    saveCategoryDefaults(bill);
+    setHasDefault(true);
+    showToast(`Saved as default for ${CATEGORY_LABELS[bill.category]}`);
+  };
+
+  const handleApplyDefault = () => {
+    const savedDef = loadCategoryDefaults(bill.category);
+    if (!savedDef) return;
+    setBill(instantiateFromDefaults(savedDef));
+    showToast('Loaded saved default values');
+  };
+
+  const handleClearDefault = () => {
+    clearCategoryDefaults(bill.category);
+    setHasDefault(false);
+    showToast('Cleared saved default');
   };
 
   const handleSaveDraft = (customName?: string) => {
@@ -446,7 +487,14 @@ export default function App() {
                   </div>
                 </div>
 
-                <EditorPanel bill={bill} onChange={setBill} />
+                <EditorPanel
+                  bill={bill}
+                  onChange={setBill}
+                  hasSavedDefault={hasDefault}
+                  onSaveAsDefault={handleSaveAsDefault}
+                  onApplyDefault={handleApplyDefault}
+                  onClearDefault={handleClearDefault}
+                />
               </div>
             </aside>
 

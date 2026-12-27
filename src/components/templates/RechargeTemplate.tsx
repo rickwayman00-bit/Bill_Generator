@@ -21,22 +21,23 @@ export function RechargeTemplate({ bill }: { bill: BillData }) {
   if (bill.templateStyle === 'thermal') {
     return (
       <div className="w-[332px] bg-[#ffffff] text-[#0f172a] font-mono px-5 py-6 text-[11.5px] leading-snug">
-        <div className="text-center border-b border-dashed border-[#64748b] pb-3">
-          <div className="text-[14px] font-bold tracking-wider">RECHARGE INVOICE</div>
-          {shopName && <div className="text-[12.5px] font-bold mt-1">{shopName}</div>}
-          {bill.provider.address.trim() && (
-            <div className="text-[10.5px] text-[#334155] mt-0.5">{bill.provider.address.trim()}</div>
-          )}
-          {bill.provider.cityStatePin.trim() && (
-            <div className="text-[10.5px] text-[#334155]">{bill.provider.cityStatePin.trim()}</div>
-          )}
-          {bill.provider.phone.trim() && (
-            <div className="text-[10.5px] text-[#334155] mt-0.5">Ph: {bill.provider.phone.trim()}</div>
-          )}
-          {bill.provider.gstin.trim() && (
-            <div className="text-[10px] text-[#475569] mt-0.5">GSTIN: {bill.provider.gstin.trim()}</div>
-          )}
-        </div>
+        {showShop && (
+          <div className="text-center border-b border-dashed border-[#64748b] pb-3">
+            {shopName && <div className="text-[13.5px] font-bold">{shopName}</div>}
+            {bill.provider.address.trim() && (
+              <div className="text-[10.5px] text-[#334155] mt-0.5">{bill.provider.address.trim()}</div>
+            )}
+            {bill.provider.cityStatePin.trim() && (
+              <div className="text-[10.5px] text-[#334155]">{bill.provider.cityStatePin.trim()}</div>
+            )}
+            {bill.provider.phone.trim() && (
+              <div className="text-[10.5px] text-[#334155] mt-0.5">Ph: {bill.provider.phone.trim()}</div>
+            )}
+            {bill.provider.gstin.trim() && (
+              <div className="text-[10px] text-[#475569] mt-0.5">GSTIN: {bill.provider.gstin.trim()}</div>
+            )}
+          </div>
+        )}
 
         <div className="py-2.5 border-b border-dashed border-[#64748b] space-y-1 text-[11px]">
           {bill.invoiceNumber.trim() && (
@@ -51,10 +52,6 @@ export function RechargeTemplate({ bill }: { bill: BillData }) {
               <span className="tabular-nums text-right">{formatDateDisplay(bill.invoiceDate)}</span>
             </div>
           )}
-          <div className="flex justify-between gap-2">
-            <span className="text-[#475569]">Type</span>
-            <span className="font-semibold text-right">{bill.recharge.serviceType}</span>
-          </div>
           {bill.customer.name.trim() && (
             <div className="flex justify-between gap-2">
               <span className="text-[#475569]">Customer</span>
@@ -91,7 +88,7 @@ export function RechargeTemplate({ bill }: { bill: BillData }) {
             const amt = item.quantity * item.rate;
             return (
               <div key={item.id}>
-                <div className="font-medium text-[#0f172a]">{item.description || 'Recharge Plan'}</div>
+                <div className="font-medium text-[#0f172a]">{item.description || 'Plan Item'}</div>
                 <div className="flex justify-between text-[10.5px] text-[#475569] tabular-nums mt-0.5">
                   <span>
                     {item.quantity} × {cur}
@@ -176,7 +173,7 @@ export function RechargeTemplate({ bill }: { bill: BillData }) {
     );
   }
 
-  // ---- MODERN / CLASSIC A4 SIMPLE TAX INVOICE ----
+  // ---- MODERN / CLASSIC A4 INVOICE ----
   const isClassic = bill.templateStyle === 'classic';
 
   return (
@@ -187,26 +184,44 @@ export function RechargeTemplate({ bill }: { bill: BillData }) {
     >
       {!isClassic && <div style={{ backgroundColor: accent }} className="h-2 -mt-10 mb-7 -mx-10" />}
       <div className={isClassic ? 'border-2 border-[#1e293b] p-7' : ''}>
-        {/* Header — Simple & Clean */}
+        {/* Header — Shop Details on left (NO "Shop Details" title), Invoice Meta on right */}
         <div
           className={`flex items-start justify-between gap-6 pb-5 ${
             isClassic ? 'border-b-2 border-[#1e293b]' : 'border-b border-[#e2e8f0]'
           }`}
         >
-          <div>
-            <div
-              style={{ color: isClassic ? '#0f172a' : accent }}
-              className="text-[22px] font-bold tracking-tight leading-tight uppercase"
-            >
-              TAX INVOICE
-            </div>
-            <div className="text-[12.5px] font-medium text-[#475569] mt-1">
-              {bill.recharge.serviceType}
-              {bill.recharge.validity.trim() ? ` · ${bill.recharge.validity.trim()}` : ''}
-            </div>
+          <div className="min-w-0 max-w-[60%] space-y-0.5">
+            {shopName && (
+              <div
+                style={{ color: isClassic ? '#0f172a' : accent }}
+                className="text-[21px] font-bold tracking-tight leading-tight"
+              >
+                {shopName}
+              </div>
+            )}
+            {bill.provider.address.trim() && (
+              <div className="text-[12.5px] text-[#334155] leading-snug">
+                {bill.provider.address.trim()}
+              </div>
+            )}
+            {bill.provider.cityStatePin.trim() && (
+              <div className="text-[12.5px] text-[#334155] leading-snug">
+                {bill.provider.cityStatePin.trim()}
+              </div>
+            )}
+            {bill.provider.phone.trim() && (
+              <div className="text-[12.5px] text-[#334155] font-mono tabular-nums pt-0.5">
+                Phone: {bill.provider.phone.trim()}
+              </div>
+            )}
+            {bill.provider.gstin.trim() && (
+              <div className="text-[11.5px] text-[#475569] font-mono">
+                GSTIN: {bill.provider.gstin.trim()}
+              </div>
+            )}
           </div>
 
-          <div className="text-right text-[12.5px] space-y-1 shrink-0">
+          <div className="text-right text-[12.5px] space-y-1 shrink-0 ml-auto">
             {bill.invoiceNumber.trim() && (
               <div>
                 <span className="text-[#64748b]">Invoice No: </span>
@@ -227,69 +242,40 @@ export function RechargeTemplate({ bill }: { bill: BillData }) {
               <span className="text-[#64748b]">Payment Mode: </span>
               <span className="font-semibold text-[#0f172a]">{bill.payment.paymentMode}</span>
             </div>
+            {bill.recharge.validity.trim() && (
+              <div>
+                <span className="text-[#64748b]">Validity: </span>
+                <span className="text-[#0f172a]">{bill.recharge.validity.trim()}</span>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Shop & Customer Details — collapses cleanly if empty */}
-        {(showShop || showCustomer) && (
-          <div
-            className={`grid ${
-              showShop && showCustomer ? 'grid-cols-2' : 'grid-cols-1'
-            } gap-8 py-5 border-b border-[#e2e8f0]`}
-          >
-            {showCustomer && (
-              <div className="space-y-0.5">
-                <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#64748b] mb-1.5">
-                  Customer Details
-                </div>
-                {bill.customer.name.trim() && (
-                  <div className="text-[14.5px] font-bold text-[#0f172a]">{bill.customer.name.trim()}</div>
-                )}
-                {bill.customer.address.trim() && (
-                  <div className="text-[12.5px] text-[#334155] leading-snug">{bill.customer.address.trim()}</div>
-                )}
-                {bill.customer.cityStatePin.trim() && (
-                  <div className="text-[12.5px] text-[#334155] leading-snug">
-                    {bill.customer.cityStatePin.trim()}
-                  </div>
-                )}
-                {bill.customer.phone.trim() && (
-                  <div className="text-[12.5px] text-[#334155] font-mono tabular-nums pt-0.5">
-                    Phone: {bill.customer.phone.trim()}
-                  </div>
-                )}
-                {bill.customer.gstin.trim() && (
-                  <div className="text-[11.5px] text-[#475569] font-mono">
-                    GSTIN: {bill.customer.gstin.trim()}
-                  </div>
-                )}
+        {/* Customer Details — collapses cleanly if empty */}
+        {showCustomer && (
+          <div className="py-5 border-b border-[#e2e8f0] space-y-0.5">
+            <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#64748b] mb-1.5">
+              Customer Details
+            </div>
+            {bill.customer.name.trim() && (
+              <div className="text-[14.5px] font-bold text-[#0f172a]">{bill.customer.name.trim()}</div>
+            )}
+            {bill.customer.address.trim() && (
+              <div className="text-[12.5px] text-[#334155] leading-snug">{bill.customer.address.trim()}</div>
+            )}
+            {bill.customer.cityStatePin.trim() && (
+              <div className="text-[12.5px] text-[#334155] leading-snug">
+                {bill.customer.cityStatePin.trim()}
               </div>
             )}
-
-            {showShop && (
-              <div className={`space-y-0.5 ${showCustomer && isClassic ? 'border-l border-[#cbd5e1] pl-7' : ''}`}>
-                <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#64748b] mb-1.5">
-                  Shop Details
-                </div>
-                {shopName && <div className="text-[14.5px] font-bold text-[#0f172a]">{shopName}</div>}
-                {bill.provider.address.trim() && (
-                  <div className="text-[12.5px] text-[#334155] leading-snug">{bill.provider.address.trim()}</div>
-                )}
-                {bill.provider.cityStatePin.trim() && (
-                  <div className="text-[12.5px] text-[#334155] leading-snug">
-                    {bill.provider.cityStatePin.trim()}
-                  </div>
-                )}
-                {bill.provider.phone.trim() && (
-                  <div className="text-[12.5px] text-[#334155] font-mono tabular-nums pt-0.5">
-                    Phone: {bill.provider.phone.trim()}
-                  </div>
-                )}
-                {bill.provider.gstin.trim() && (
-                  <div className="text-[11.5px] text-[#475569] font-mono">
-                    GSTIN: {bill.provider.gstin.trim()}
-                  </div>
-                )}
+            {bill.customer.phone.trim() && (
+              <div className="text-[12.5px] text-[#334155] font-mono tabular-nums pt-0.5">
+                Phone: {bill.customer.phone.trim()}
+              </div>
+            )}
+            {bill.customer.gstin.trim() && (
+              <div className="text-[11.5px] text-[#475569] font-mono">
+                GSTIN: {bill.customer.gstin.trim()}
               </div>
             )}
           </div>
@@ -319,10 +305,10 @@ export function RechargeTemplate({ bill }: { bill: BillData }) {
                   <tr key={item.id} className="border-b border-[#e2e8f0]">
                     <td className="py-3 px-3 text-[#64748b] tabular-nums">{idx + 1}</td>
                     <td className="py-3 px-3 font-medium text-[#0f172a]">
-                      {item.description || 'Recharge Plan'}
+                      {item.description || 'Plan Item'}
                     </td>
                     <td className="py-3 px-3 text-right tabular-nums">
-                      {item.quantity} {item.unit}
+                      {item.unit.trim() ? `${item.quantity} ${item.unit.trim()}` : item.quantity}
                     </td>
                     <td className="py-3 px-3 text-right font-mono tabular-nums">{formatINR(item.rate)}</td>
                     <td className="py-3 px-3 text-right font-mono font-semibold tabular-nums">
